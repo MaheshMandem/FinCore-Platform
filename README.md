@@ -1,4 +1,4 @@
-# FinCore — Enterprise Banking & FinTech Flagship Platform (All 6 Sprints Complete)
+# FinCore — Distributed Core Ledger & Payment Saga Platform
 
 A cohesive, production-oriented 4-microservice FinTech & Core Banking platform integrating **Java 17, Spring Boot, Oracle SQL, Apache Kafka, Redis, Python FastAPI + scikit-learn, Prometheus, Grafana, Docker, JUnit, and pytest**.
 
