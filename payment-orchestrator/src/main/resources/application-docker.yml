@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:oracle:thin:@//localhost:1521/FREEPDB1
+    driver-class-name: oracle.jdbc.OracleDriver
+    username: fincore
+    password: FinCorePassword123
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  kafka:
+    bootstrap-servers: localhost:9092
+
+fincore:
+  kafka:
+    enabled: true

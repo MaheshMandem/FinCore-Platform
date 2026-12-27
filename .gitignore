@@ -1,0 +1,12 @@
+target/
+.fincore/
+risk-recon-service/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.class
+*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store

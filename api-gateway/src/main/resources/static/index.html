@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinCore Enterprise Banking Platform</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --navy: #0f172a;
+      --green-bg: #dcfce7;
+      --green-fg: #15803d;
+      --amber-bg: #fef3c7;
+      --amber-fg: #b45309;
+      --red-bg: #fee2e2;
+      --red-fg: #b91c1c;
+      --blue-bg: #dbeafe;
+      --blue-fg: #1d4ed8;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--navy); }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    }
+    .nav-tabs { display: flex; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 10px; flex-wrap: wrap; }
+    .nav-tab {
+      border: none; background: transparent; padding: 8px 14px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .nav-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,0.08); }
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 20px 40px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .badge.green { background: var(--green-bg); color: var(--green-fg); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber-fg); }
+    .badge.red { background: var(--red-bg); color: var(--red-fg); }
+    .badge.blue { background: var(--blue-bg); color: var(--blue-fg); }
+
+    button {
+      border: none; border-radius: 9px; padding: 10px 16px; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: 0.15s ease;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px;
+      font-size: 14px; background: #fff; color: var(--text);
+    }
+    input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    }
+    .card h3 { margin: 0 0 14px; font-size: 16px; color: var(--navy); }
+
+    /* Login Card */
+    .auth-wrapper { max-width: 520px; margin: 40px auto; }
+    .demo-accounts {
+      margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .demo-btn {
+      text-align: left; background: #f8fafc; border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 9px; font-size: 12px; color: var(--text);
+    }
+    .demo-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .demo-btn small { display: block; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+    /* Hero Balance Card */
+    .hero-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff; border-radius: 16px; padding: 24px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .hero-balance { font-size: 36px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0; }
+    .hero-meta { font-size: 13px; color: #cbd5e1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-btn {
+      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.22);
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 13px;
+    }
+    .hero-btn.accent { background: #38bdf8; color: #082f49; border: none; }
+
+    .two-col { display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 20px; align-items: start; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 22px; font-weight: 800; margin-top: 6px; }
+
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+    .sub-tab { background: transparent; color: var(--muted); padding: 7px 12px; border-radius: 8px; font-size: 13px; }
+    .sub-tab.active { background: var(--blue-bg); color: var(--blue-fg); }
+
+    .chips { display: flex; gap: 8px; margin: 8px 0 14px; flex-wrap: wrap; }
+    .chip {
+      background: #f1f5f9; color: var(--text); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+
+    .form-stack { display: flex; flex-direction: column; gap: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .alert {
+      border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    }
+    .alert.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .alert.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .alert.error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .amt-credit { color: var(--green-fg); font-weight: 700; }
+    .amt-debit { color: var(--text); font-weight: 700; }
+
+    details.dev-drawer {
+      margin-top: 28px; background: #0f172a; color: #cbd5e1; border-radius: 12px; padding: 12px 16px;
+    }
+    details.dev-drawer summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #38bdf8; }
+    details.dev-drawer pre {
+      margin: 12px 0 0; background: #020617; padding: 12px; border-radius: 8px;
+      font-size: 12px; overflow-x: auto; max-height: 240px; color: #a5f3fc;
+    }
+
+    .hidden { display: none !important; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } .form-row, .demo-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">F</div>
+      <span>FinCore Bank</span>
+    </div>
+
+    <div id="adminNavTabs" class="nav-tabs hidden">
+      <button id="adminTab-overview" class="nav-tab active" onclick="selectAdminTab('overview')">Treasury &amp; Chart of Accounts</button>
+      <button id="adminTab-kyc" class="nav-tab" onclick="selectAdminTab('kyc')">KYC &amp; Loan Approvals</button>
+      <button id="adminTab-fraud" class="nav-tab" onclick="selectAdminTab('fraud')">Fraud, Payouts &amp; DLQ</button>
+      <button id="adminTab-recon" class="nav-tab" onclick="selectAdminTab('recon')">T+1 Recon &amp; Audit</button>
+    </div>
+
+    <div class="top-right">
+      <span id="sessionPill" class="badge blue hidden">Not Signed In</span>
+      <button id="signOutBtn" class="btn-secondary btn-sm hidden" onclick="signOut()">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalAlert" class="hidden"></div>
+
+    <!-- ==================== 1. REAL LOGIN / REGISTRATION PORTAL ==================== -->
+    <section id="authScreen" class="auth-wrapper">
+      <div class="card">
+        <div class="sub-tabs">
+          <button id="authTab-login" class="sub-tab active" onclick="selectAuthTab('login')">Sign In</button>
+          <button id="authTab-register" class="sub-tab" onclick="selectAuthTab('register')">Create Customer Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="authPanel-login" class="form-stack">
+          <div>
+            <label>Email Address</label>
+            <input id="loginEmail" type="email" placeholder="name@fincore.bank" value="alice@fincore.bank" />
+          </div>
+          <div>
+            <label>Password</label>
+            <input id="loginPassword" type="password" placeholder="Enter password" value="Demo@123" />
+          </div>
+          <button class="btn-primary" onclick="doLogin()">Sign In</button>
+
+          <div class="demo-accounts">
+            <div style="font-size:12px; font-weight:700; color:var(--muted);">Quick-Fill Sandbox Credentials (BCrypt Verified):</div>
+            <div class="demo-grid">
+              <button type="button" class="demo-btn" onclick="fillLogin('alice@fincore.bank', 'Demo@123')">
+                <strong>Normal User (Alice)</strong>
+                <small>alice@fincore.bank · CUSTOMER</small>
+              </button>
+              <button type="button" class="demo-btn" onclick="fillLogin('bob@fincore.bank', 'Demo@123')">
+                <strong>Normal User (Bob)</strong>
+                <small>bob@fincore.bank · CUSTOMER</small>
+              </button>
+              <button type="button" class="demo-btn" onclick="fillLogin('officer@fincore.bank', 'Officer@123')">
+                <strong>Compliance Officer</strong>
+                <small>officer@fincore.bank · OFFICER</small>
+              </button>
+              <button type="button" class="demo-btn" onclick="fillLogin('admin@fincore.bank', 'Admin@123')">
+                <strong>System Admin</strong>
+                <small>admin@fincore.bank · ADMIN</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Register Form -->
+        <div id="authPanel-register" class="form-stack hidden">
+          <div class="form-row">
+            <div><label>Full Name</label><input id="regName" placeholder="e.g. Rohan Mehta" /></div>
+            <div><label>PAN Number (Auto-Masked)</label><input id="regPan" value="ABCDE1234F" /></div>
+          </div>
+          <div class="form-row">
+            <div><label>Email Address</label><input id="regEmail" type="email" placeholder="rohan@example.com" /></div>
+            <div><label>Password</label><input id="regPassword" type="password" value="User@123" /></div>
+          </div>
+          <div>
+            <label>Primary Wallet Currency</label>
+            <select id="regCurrency"><option value="INR">INR (₹)</option><option value="USD">USD ($)</option></select>
+          </div>
+          <button class="btn-primary" onclick="doRegister()">Register &amp; Open Wallet</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. NORMAL USER (CUSTOMER) BANKING PORTAL ==================== -->
+    <section id="customerPortal" class="hidden">
+      <div class="hero-card">
+        <div>
+          <div class="hero-meta">
+            <span id="heroOwnerName" style="font-weight:700; color:#fff; font-size:15px;">-</span>
+            <span id="heroAccNum">FC-000000</span>
+            <span id="heroKycBadge" class="badge amber">KYC PENDING</span>
+          </div>
+          <div class="hero-balance" id="heroBalance">₹ 0.00</div>
+          <div class="hero-meta">Available Spendable Balance</div>
+        </div>
+        <div class="hero-actions">
+          <button class="hero-btn accent" onclick="selectCustomerTab('send')">Send Money</button>
+          <button class="hero-btn" onclick="selectCustomerTab('cash')">Deposit / Withdraw</button>
+          <button class="hero-btn" onclick="selectCustomerTab('bank')">Bank Transfer</button>
+          <button class="hero-btn" onclick="selectCustomerTab('loans')">Loans &amp; Credit</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="sub-tabs">
+            <button id="subTab-send" class="sub-tab active" onclick="selectCustomerTab('send')">Send Money</button>
+            <button id="subTab-cash" class="sub-tab" onclick="selectCustomerTab('cash')">Deposit / Withdraw</button>
+            <button id="subTab-bank" class="sub-tab" onclick="selectCustomerTab('bank')">External Bank</button>
+            <button id="subTab-loans" class="sub-tab" onclick="selectCustomerTab('loans')">Loans &amp; Credit</button>
+          </div>
+
+          <!-- Send Money -->
+          <div id="panel-send" class="form-stack">
+            <div><label>Send To (Recipient)</label><select id="recipientSelect"></select></div>
+            <div>
+              <label>Amount</label>
+              <input id="sendAmount" type="number" min="1" step="0.01" value="300" />
+              <div class="chips">
+                <button type="button" class="chip" onclick="setAmt('sendAmount', 100)">₹100</button>
+                <button type="button" class="chip" onclick="setAmt('sendAmount', 500)">₹500</button>
+                <button type="button" class="chip" onclick="setAmt('sendAmount', 1000)">₹1,000</button>
+              </div>
+            </div>
+            <div><label>Note</label><input id="sendNote" value="Instant transfer" /></div>
+            <button class="btn-primary" onclick="sendMoney(false)">Send Money Now</button>
+
+            <div id="transferReceipt" class="alert success hidden" style="margin-top:8px; margin-bottom:0;">
+              <div>
+                <strong id="receiptTitle">Transfer Successful</strong>
+                <div id="receiptBody" style="margin-top:4px;"></div>
+              </div>
+              <button class="btn-secondary btn-sm" onclick="sendMoney(true)">Retry (Test Safe)</button>
+            </div>
+          </div>
+
+          <!-- Deposit / Withdraw -->
+          <div id="panel-cash" class="form-stack hidden">
+            <div class="form-row">
+              <div>
+                <label>Transaction Type</label>
+                <select id="cashType">
+                  <option value="deposit">Deposit (Add Money +)</option>
+                  <option value="withdraw">Withdraw (Cash Out -)</option>
+                </select>
+              </div>
+              <div>
+                <label>Amount</label>
+                <input id="cashAmount" type="number" min="1" step="0.01" value="1000" />
+              </div>
+            </div>
+            <div class="chips">
+              <button type="button" class="chip" onclick="setAmt('cashAmount', 500)">₹500</button>
+              <button type="button" class="chip" onclick="setAmt('cashAmount', 1000)">₹1,000</button>
+              <button type="button" class="chip" onclick="setAmt('cashAmount', 5000)">₹5,000</button>
+            </div>
+            <div><label>Description</label><input id="cashDesc" value="Wallet cash movement" /></div>
+            <button class="btn-primary" onclick="executeCashAction()">Submit Transaction</button>
+          </div>
+
+          <!-- External Bank Payout -->
+          <div id="panel-bank" class="form-stack hidden">
+            <div>
+              <label>Beneficiary Bank IBAN / Account</label>
+              <input id="extIban" value="IN99HDFC0001" />
+              <div class="chips">
+                <button type="button" class="chip" onclick="document.getElementById('extIban').value='IN99HDFC0001'">HDFC Savings</button>
+                <button type="button" class="chip" onclick="document.getElementById('extIban').value='RISK-9999'">Watchlist Test (RISK-9999)</button>
+              </div>
+            </div>
+            <div>
+              <label>Payout Amount</label>
+              <input id="extAmount" type="number" min="1" step="0.01" value="250" />
+              <div class="chips">
+                <button type="button" class="chip" onclick="setAmt('extAmount', 250)">₹250</button>
+                <button type="button" class="chip" onclick="setAmt('extAmount', 30000)">₹30,000 (Fraud Review)</button>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="sendExternalPayout()">Send External Bank Payout</button>
+            <div id="payoutOutcome" class="hidden"></div>
+          </div>
+
+          <!-- Loans & Credit -->
+          <div id="panel-loans" class="form-stack hidden">
+            <div id="kycLoanNotice" class="alert warn hidden">
+              <div>
+                <strong>KYC Verification Required</strong><br />
+                Your KYC is currently pending. A Compliance Officer must verify your KYC before applying for credit.
+              </div>
+            </div>
+            <div id="creditScoreBanner" class="alert success hidden" style="margin-bottom:0;">
+              <div><strong>Credit Assessment: Pre-Qualified (Score 760)</strong> · Max Limit ₹50,000</div>
+            </div>
+            <div class="form-row">
+              <div><label>Loan Principal</label><input id="loanPrincipal" type="number" min="1" value="10000" /></div>
+              <div style="display:flex; align-items:flex-end;">
+                <button class="btn-primary" style="width:100%;" onclick="applyLoan()">Apply for Loan</button>
+              </div>
+            </div>
+            <div id="customerLoansList"></div>
+          </div>
+        </div>
+
+        <!-- Passbook Statement -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0;">Account Passbook &amp; Statement</h3>
+            <button class="btn-secondary btn-sm" onclick="refreshCustomerPassbook()">Refresh</button>
+          </div>
+          <div id="passbookContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ADMIN / COMPLIANCE OFFICER PORTAL ==================== -->
+    <section id="adminPortal" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">General Ledger Equation</div>
+          <div class="kpi-value" id="kpiLedgerStatus" style="color:var(--green-fg);">-</div>
+          <div class="kpi-label" id="kpiLedgerTotals" style="margin-top:4px;">Assets == Liabilities</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending KYC Verifications</div>
+          <div class="kpi-value" id="kpiPendingKyc">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Loans Pending Approval</div>
+          <div class="kpi-value" id="kpiPendingLoans">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Payouts Held for Review</div>
+          <div class="kpi-value" id="kpiPendingReviews">0</div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 1: Treasury & Chart of Accounts -->
+      <div id="adminPanel-overview" class="two-col">
+        <div class="card">
+          <h3>Chart of Accounts (General Ledger)</h3>
+          <div id="chartOfAccountsTable"></div>
+        </div>
+        <div class="card">
+          <h3>Financial Reporting Summary</h3>
+          <div id="financialSummaryBox"></div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 2: KYC & Loan Approvals -->
+      <div id="adminPanel-kyc" class="two-col hidden">
+        <div class="card">
+          <h3>Customer Onboarding &amp; KYC Queue</h3>
+          <div id="opsKycTable"></div>
+        </div>
+        <div class="card">
+          <h3>Credit &amp; Loan Underwriting Queue</h3>
+          <div id="opsLoansTable"></div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 3: Fraud, Payouts & DLQ -->
+      <div id="adminPanel-fraud" class="two-col hidden">
+        <div class="card">
+          <h3>External Payouts &amp; Fraud Review Queue</h3>
+          <div id="opsPayoutsTable"></div>
+        </div>
+        <div class="card">
+          <h3>Kafka Dead-Letter Queue &amp; Rail Controls</h3>
+          <div id="chaosAdminBox" style="margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid var(--border);">
+            <div style="font-size:13px; font-weight:600; margin-bottom:6px;">
+              Partner Bank Circuit Breaker: <span id="kpiBreakerState">-</span>
+            </div>
+            <div id="chaosBtns" style="display:flex; gap:8px;">
+              <button class="btn-danger btn-sm" onclick="toggleChaos('ERROR_503', false)">Simulate Bank 503</button>
+              <button class="btn-secondary btn-sm" onclick="toggleChaos('NONE', true)">Restore Rail + Reset CB</button>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:14px;">Kafka DLQ Events</strong>
+            <button class="btn-secondary btn-sm" onclick="replayDlq()">Replay All DLQ</button>
+          </div>
+          <div id="opsDlqTable"></div>
+        </div>
+      </div>
+
+      <!-- Admin Tab 4: T+1 Recon & Audit -->
+      <div id="adminPanel-recon" class="two-col hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0;">T+1 Settlement Reconciliation</h3>
+            <button class="btn-primary btn-sm" onclick="runReconDemo()">Run Daily Recon</button>
+          </div>
+          <div id="opsReconTable">
+            <p style="color:var(--muted); font-size:13px;">Click <strong>Run Daily Recon</strong> to reconcile internal ledger settlements against the partner bank file.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Immutable Regulatory Audit Trail</h3>
+          <div id="opsAuditTable"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Developer / Interview Trace Drawer -->
+    <details class="dev-drawer">
+      <summary>Developer &amp; Interview Trace Inspector (Active Session, X-Trace-Id, Raw API JSON)</summary>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; font-size:12px;">
+        <span id="devJwtInfo">Not authenticated</span>
+        <span id="devLastCall">Last API: -</span>
+        <a href="http://localhost:8082/swagger-ui.html" target="_blank" style="color:#38bdf8;">Swagger (:8082)</a>
+        <a href="http://localhost:8080/swagger-ui.html" target="_blank" style="color:#38bdf8;">Ledger (:8080)</a>
+        <a href="http://localhost:8081/swagger-ui.html" target="_blank" style="color:#38bdf8;">Payments (:8081)</a>
+        <a href="http://localhost:8083/docs" target="_blank" style="color:#38bdf8;">Risk ML (:8083)</a>
+      </div>
+      <pre id="devJsonOutput">Sign in to begin...</pre>
+    </details>
+  </main>
+
+  <script>
+    let session = JSON.parse(localStorage.getItem("fincore_session") || "null");
+    let currentCustomer = null;
+    let currentWallet = null;
+    let allWallets = [];
+    let lastTransferKey = "";
+    let lastTransferPayload = null;
+
+    const rand = () => Math.random().toString(36).substring(2, 8);
+    const fmtMoney = (amt, cur = "INR") => `${cur === "USD" ? "$" : "₹"} ${Number(amt || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    function setAmt(id, val) { document.getElementById(id).value = val; }
+
+    function showAlert(type, html) {
+      const el = document.getElementById("globalAlert");
+      el.className = `alert ${type}`;
+      el.innerHTML = `<div>${html}</div><button class="btn-secondary btn-sm" onclick="this.parentElement.classList.add('hidden')">Dismiss</button>`;
+    }
+    function hideAlert() { document.getElementById("globalAlert").classList.add("hidden"); }
+
+    function friendlyError(data, fallback) {
+      if (!data) return fallback;
+      let msg = typeof data === "string" ? data : (data.message || fallback);
+      if (typeof msg === "string" && msg.trim().startsWith("{")) {
+        try { const inner = JSON.parse(msg); if (inner.message) msg = inner.message; } catch (_) {}
+      }
+      return msg || fallback;
+    }
+
+    async function api(method, path, body, extraHeaders = {}) {
+      const headers = { ...extraHeaders };
+      if (session && session.accessToken) headers["Authorization"] = `Bearer ${session.accessToken}`;
+      if (body !== undefined && body !== null) headers["Content-Type"] = "application/json";
+
+      const res = await fetch(path, {
+        method, headers,
+        body: body !== undefined && body !== null ? JSON.stringify(body) : undefined
+      });
+      const text = await res.text();
+      let data = text;
+      try { data = text ? JSON.parse(text) : {}; } catch (_) {}
+
+      const trace = res.headers.get("X-Trace-Id") || "-";
+      document.getElementById("devLastCall").textContent = `${method} ${path} -> HTTP ${res.status} (Trace=${trace})`;
+      document.getElementById("devJsonOutput").textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+
+      if (res.status === 401 && !path.startsWith("/api/v1/auth/")) {
+        signOut();
+      }
+      return { status: res.status, data, trace };
+    }
+
+    /* ==================== AUTHENTICATION ==================== */
+    function selectAuthTab(tab) {
+      document.getElementById("authTab-login").classList.toggle("active", tab === "login");
+      document.getElementById("authTab-register").classList.toggle("active", tab === "register");
+      document.getElementById("authPanel-login").classList.toggle("hidden", tab !== "login");
+      document.getElementById("authPanel-register").classList.toggle("hidden", tab !== "register");
+    }
+
+    function fillLogin(email, pwd) {
+      document.getElementById("loginEmail").value = email;
+      document.getElementById("loginPassword").value = pwd;
+    }
+
+    async function doLogin() {
+      hideAlert();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const res = await api("POST", "/api/v1/auth/login", { email, password });
+      if (res.status === 200 && res.data.accessToken) {
+        session = res.data;
+        localStorage.setItem("fincore_session", JSON.stringify(session));
+        await enterPortalForSession();
+      } else {
+        showAlert("error", friendlyError(res.data, "Invalid email or password"));
+      }
+    }
+
+    async function doRegister() {
+      hideAlert();
+      const res = await api("POST", "/api/v1/auth/register", {
+        fullName: document.getElementById("regName").value.trim(),
+        email: document.getElementById("regEmail").value.trim(),
+        password: document.getElementById("regPassword").value,
+        panNumber: document.getElementById("regPan").value.trim(),
+        currency: document.getElementById("regCurrency").value
+      });
+      if (res.status === 201 && res.data.accessToken) {
+        session = res.data;
+        localStorage.setItem("fincore_session", JSON.stringify(session));
+        showAlert("success", `Welcome <strong>${session.fullName}</strong>! Account opened (KYC status: PENDING until Compliance approval).`);
+        await enterPortalForSession();
+      } else {
+        showAlert("error", friendlyError(res.data, "Registration failed"));
+      }
+    }
+
+    function signOut() {
+      session = null;
+      currentCustomer = null;
+      currentWallet = null;
+      localStorage.removeItem("fincore_session");
+      document.getElementById("authScreen").classList.remove("hidden");
+      document.getElementById("customerPortal").classList.add("hidden");
+      document.getElementById("adminPortal").classList.add("hidden");
+      document.getElementById("adminNavTabs").classList.add("hidden");
+      document.getElementById("sessionPill").classList.add("hidden");
+      document.getElementById("signOutBtn").classList.add("hidden");
+      document.getElementById("devJwtInfo").textContent = "Not authenticated";
+    }
+
+    async function enterPortalForSession() {
+      if (!session || !session.accessToken) {
+        signOut();
+        return;
+      }
+      document.getElementById("authScreen").classList.add("hidden");
+      const pill = document.getElementById("sessionPill");
+      pill.textContent = `${session.fullName || session.email} · ${session.role}`;
+      pill.className = `badge ${session.role === "CUSTOMER" ? "blue" : "green"}`;
+      pill.classList.remove("hidden");
+      document.getElementById("signOutBtn").classList.remove("hidden");
+      document.getElementById("devJwtInfo").textContent = `Signed in as ${session.email || session.userId} (${session.role})`;
+
+      if (session.role === "CUSTOMER") {
+        document.getElementById("customerPortal").classList.remove("hidden");
+        document.getElementById("adminPortal").classList.add("hidden");
+        document.getElementById("adminNavTabs").classList.add("hidden");
+        await refreshCustomerPortal();
+      } else {
+        document.getElementById("customerPortal").classList.add("hidden");
+        document.getElementById("adminPortal").classList.remove("hidden");
+        document.getElementById("adminNavTabs").classList.remove("hidden");
+        selectAdminTab("overview");
+      }
+    }
+
+    /* ==================== CUSTOMER PORTAL ==================== */
+    function selectCustomerTab(tab) {
+      ["send", "cash", "bank", "loans"].forEach(t => {
+        document.getElementById(`subTab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      if (tab === "loans") refreshCustomerLoans();
+    }
+
+    async function refreshCustomerPortal() {
+      const [cRes, wRes] = await Promise.all([
+        api("GET", "/api/v1/customers"),
+        api("GET", "/api/v1/accounts")
+      ]);
+      const customers = Array.isArray(cRes.data) ? cRes.data : [];
+      allWallets = Array.isArray(wRes.data) ? wRes.data : [];
+
+      currentCustomer = customers.find(c => c.email && session.email && c.email.toLowerCase() === session.email.toLowerCase())
+        || customers.find(c => c.fullName.toLowerCase() === (session.fullName || "").toLowerCase())
+        || customers[0] || null;
+
+      currentWallet = currentCustomer
+        ? allWallets.find(w => w.ownerName.toLowerCase() === currentCustomer.fullName.toLowerCase())
+        : allWallets[0] || null;
+
+      document.getElementById("heroOwnerName").textContent = currentCustomer ? currentCustomer.fullName : (session.fullName || "Customer");
+      document.getElementById("heroAccNum").textContent = currentWallet ? currentWallet.accountNumber : "-";
+      document.getElementById("heroBalance").textContent = currentWallet ? fmtMoney(currentWallet.balance, currentWallet.currency) : "₹ 0.00";
+
+      const kyc = currentCustomer ? currentCustomer.kycStatus : "PENDING";
+      const kycBadge = document.getElementById("heroKycBadge");
+      kycBadge.textContent = `KYC ${kyc}`;
+      kycBadge.className = `badge ${kyc === "VERIFIED" ? "green" : (kyc === "REJECTED" ? "red" : "amber")}`;
+
+      document.getElementById("kycLoanNotice").classList.toggle("hidden", kyc === "VERIFIED");
+      document.getElementById("creditScoreBanner").classList.toggle("hidden", kyc !== "VERIFIED");
+
+      const others = allWallets.filter(w => !currentWallet || w.id !== currentWallet.id);
+      document.getElementById("recipientSelect").innerHTML = others.length > 0
+        ? others.map(w => `<option value="${w.id}">${w.ownerName} (${w.accountNumber} · ${w.currency})</option>`).join("")
+        : `<option value="">No other contacts available yet</option>`;
+
+      await refreshCustomerPassbook();
+      await refreshCustomerLoans();
+    }
+
+    async function executeCashAction() {
+      if (!currentWallet) return;
+      const type = document.getElementById("cashType").value;
+      const amount = Number(document.getElementById("cashAmount").value);
+      const description = document.getElementById("cashDesc").value || type;
+      const res = await api("POST", `/api/v1/transactions/${type}`, {
+        accountId: currentWallet.id, amount, description
+      }, { "Idempotency-Key": `${type}-${rand()}` });
+
+      if (res.status === 200) {
+        showAlert("success", `${type === "deposit" ? "Deposited" : "Withdrew"} <strong>${fmtMoney(amount, currentWallet.currency)}</strong> successfully.`);
+        await refreshCustomerPortal();
+      } else {
+        showAlert("error", friendlyError(res.data, "Transaction rejected"));
+      }
+    }
+
+    async function sendMoney(isReplay) {
+      if (!currentWallet) return;
+      const toId = document.getElementById("recipientSelect").value;
+      if (!toId) { showAlert("warn", "No recipient selected."); return; }
+
+      if (!isReplay || !lastTransferKey) {
+        lastTransferKey = `tx-${rand()}`;
+        lastTransferPayload = {
+          fromAccountId: currentWallet.id,
+          toAccountId: toId,
+          amount: Number(document.getElementById("sendAmount").value),
+          description: document.getElementById("sendNote").value || "Transfer"
+        };
+      }
+      const res = await api("POST", "/api/v1/transactions/transfer", lastTransferPayload, { "Idempotency-Key": lastTransferKey });
+      if (res.status === 200) {
+        const box = document.getElementById("transferReceipt");
+        box.classList.remove("hidden");
+        const rec = allWallets.find(w => w.id === lastTransferPayload.toAccountId);
+        document.getElementById("receiptTitle").textContent = res.data.idempotentReplay
+          ? "Idempotent Replay Guard Triggered (No Duplicate Charge!)"
+          : "Money Sent Successfully";
+        document.getElementById("receiptBody").innerHTML =
+          `${fmtMoney(lastTransferPayload.amount)} to <strong>${rec ? rec.ownerName : "Recipient"}</strong> · Ref <code>${res.data.journalEntryId.substring(0, 8)}</code>`;
+        await refreshCustomerPortal();
+      } else {
+        showAlert("error", friendlyError(res.data, "Transfer failed"));
+      }
+    }
+
+    async function sendExternalPayout() {
+      if (!currentWallet) return;
+      const iban = document.getElementById("extIban").value.trim();
+      const amount = Number(document.getElementById("extAmount").value);
+      const res = await api("POST", "/api/v1/payments", {
+        sourceAccountId: currentWallet.id,
+        beneficiaryIban: iban,
+        currency: currentWallet.currency,
+        amount
+      }, { "Idempotency-Key": `ext-${rand()}` });
+
+      const out = document.getElementById("payoutOutcome");
+      out.classList.remove("hidden");
+      if (res.status === 200) {
+        const st = res.data.state;
+        if (st === "SETTLED") {
+          out.className = "alert success";
+          out.innerHTML = `<div><strong>External Payout Settled</strong><br/>Sent ${fmtMoney(amount)} to <code>${iban}</code>.</div>`;
+        } else if (st === "PENDING_REVIEW") {
+          out.className = "alert warn";
+          out.innerHTML = `<div><strong>Held for Compliance Review</strong><br/>${res.data.failureReason}. Funds are held safely in Escrow pending Compliance Officer approval.</div>`;
+        } else {
+          out.className = "alert warn";
+          out.innerHTML = `<div><strong>Partner Bank Unavailable — Auto-Refunded</strong><br/>Saga state: <code>${st}</code>. Balance intact.</div>`;
+        }
+        await refreshCustomerPortal();
+      } else {
+        out.className = "alert error";
+        out.innerHTML = `<div><strong>Payout Not Completed</strong><br/>${friendlyError(res.data, "Payout rejected")}</div>`;
+      }
+    }
+
+    async function applyLoan() {
+      if (!currentCustomer || !currentWallet) return;
+      const principalAmount = Number(document.getElementById("loanPrincipal").value);
+      const res = await api("POST", "/api/v1/loans", {
+        customerId: currentCustomer.id,
+        walletAccountId: currentWallet.id,
+        currency: currentWallet.currency,
+        principalAmount
+      });
+      if (res.status === 201) {
+        showAlert("success", `Loan application for <strong>${fmtMoney(principalAmount)}</strong> submitted! A Compliance Officer / Admin can approve &amp; disburse it in the Operations Portal.`);
+        await refreshCustomerLoans();
+      } else {
+        showAlert("error", friendlyError(res.data, "Loan application rejected"));
+      }
+    }
+
+    async function repayLoan(loanId) {
+      const res = await api("POST", `/api/v1/loans/${loanId}/repay`, null, { "Idempotency-Key": `rep-${rand()}` });
+      if (res.status === 200) {
+        showAlert("success", `Loan of <strong>${fmtMoney(res.data.principalAmount)}</strong> repaid cleanly.`);
+        await refreshCustomerPortal();
+      } else {
+        showAlert("error", friendlyError(res.data, "Repayment failed"));
+      }
+    }
+
+    async function refreshCustomerLoans() {
+      if (!currentCustomer) return;
+      const res = await api("GET", `/api/v1/loans/customer/${currentCustomer.id}`);
+      const list = Array.isArray(res.data) ? res.data : [];
+      document.getElementById("customerLoansList").innerHTML = list.length === 0
+        ? `<p style="color:var(--muted); font-size:13px;">No active or past loans.</p>`
+        : `<table><thead><tr><th>Principal</th><th>Status</th><th>Action</th></tr></thead><tbody>` +
+          list.map(l => {
+            const cls = l.status === "DISBURSED" ? "blue" : (l.status === "REPAID" ? "green" : "amber");
+            const act = l.status === "DISBURSED"
+              ? `<button class="btn-secondary btn-sm" onclick="repayLoan('${l.id}')">Repay</button>`
+              : (l.status === "APPLIED" ? `<span style="color:var(--muted); font-size:12px;">Awaiting Officer Approval</span>` : `<span style="color:var(--muted); font-size:12px;">Closed</span>`);
+            return `<tr><td><strong>${fmtMoney(l.principalAmount, l.currency)}</strong></td><td><span class="badge ${cls}">${l.status}</span></td><td>${act}</td></tr>`;
+          }).join("") + `</tbody></table>`;
+    }
+
+    async function refreshCustomerPassbook() {
+      if (!currentWallet) return;
+      const res = await api("GET", `/api/v1/accounts/${currentWallet.id}/statement`);
+      const lines = Array.isArray(res.data) ? res.data : [];
+      document.getElementById("passbookContainer").innerHTML = lines.length === 0
+        ? `<p style="color:var(--muted); font-size:13px;">No transactions yet.</p>`
+        : `<table><thead><tr><th>Type</th><th>Amount</th><th>Balance After</th><th>Time</th></tr></thead><tbody>` +
+          lines.map(l => {
+            const isCredit = l.entryType === "CREDIT";
+            return `<tr>
+              <td><span class="badge ${isCredit ? "green" : "blue"}">${isCredit ? "Money In" : "Money Out"}</span></td>
+              <td class="${isCredit ? "amt-credit" : "amt-debit"}">${isCredit ? "+" : "-"} ${fmtMoney(l.amount, currentWallet.currency)}</td>
+              <td>${fmtMoney(l.balanceAfter, currentWallet.currency)}</td>
+              <td style="color:var(--muted); font-size:12px;">${new Date(l.createdAt).toLocaleTimeString()}</td>
+            </tr>`;
+          }).join("") + `</tbody></table>`;
+    }
+
+    /* ==================== ADMIN / COMPLIANCE PORTAL ==================== */
+    function selectAdminTab(tab) {
+      ["overview", "kyc", "fraud", "recon"].forEach(t => {
+        document.getElementById(`adminTab-${t}`).classList.toggle("active", t === tab);
+        document.getElementById(`adminPanel-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      loadAdminDashboard();
+    }
+
+    async function loadAdminDashboard() {
+      const isAdmin = session && session.role === "ADMIN";
+      document.getElementById("chaosBtns").classList.toggle("hidden", !isAdmin);
+
+      const calls = [
+        api("GET", "/api/v1/accounts/chart"),
+        api("GET", "/api/v1/customers"),
+        api("GET", "/api/v1/loans"),
+        api("GET", "/api/v1/payments"),
+        api("GET", "/api/v1/payments/dlq"),
+        api("GET", "/api/v1/audit/logs"),
+        isAdmin ? api("GET", "/api/v1/ledger/audit-check") : Promise.resolve({ status: 403 }),
+        isAdmin ? api("GET", "/api/v1/payments/chaos") : Promise.resolve({ status: 403 })
+      ];
+
+      const [chartRes, custRes, loanRes, payRes, dlqRes, logsRes, auditRes, chaosRes] = await Promise.all(calls);
+
+      const chart = Array.isArray(chartRes.data) ? chartRes.data : [];
+      const custs = Array.isArray(custRes.data) ? custRes.data : [];
+      const loans = Array.isArray(loanRes.data) ? loanRes.data : [];
+      const pays = Array.isArray(payRes.data) ? payRes.data : [];
+      const dlq = Array.isArray(dlqRes.data) ? dlqRes.data : [];
+      const logs = Array.isArray(logsRes.data) ? logsRes.data.slice(0, 10) : [];
+
+      if (auditRes.status === 200) {
+        const ok = auditRes.data.doubleEntryBalanced && auditRes.data.accountingEquationBalanced;
+        document.getElementById("kpiLedgerStatus").textContent = ok ? "BALANCED ✓" : "UNBALANCED";
+        document.getElementById("kpiLedgerTotals").textContent =
+          `Assets ${fmtMoney(auditRes.data.totalVaultAssets)} == Liabilities ${fmtMoney(auditRes.data.totalCustomerLiabilities)}`;
+      } else {
+        document.getElementById("kpiLedgerStatus").textContent = "ADMIN ONLY";
+        document.getElementById("kpiLedgerTotals").textContent = "Restricted to ADMIN role";
+      }
+
+      document.getElementById("kpiPendingKyc").textContent = custs.filter(c => c.kycStatus === "PENDING").length;
+      document.getElementById("kpiPendingLoans").textContent = loans.filter(l => l.status === "APPLIED").length;
+      document.getElementById("kpiPendingReviews").textContent = pays.filter(p => p.state === "PENDING_REVIEW").length;
+
+      // Chart of Accounts & Financial Reporting
+      document.getElementById("chartOfAccountsTable").innerHTML = chart.length === 0
+        ? `<p style="color:var(--muted); font-size:13px;">No GL accounts found.</p>`
+        : `<table><thead><tr><th>Account</th><th>Type</th><th>Balance</th></tr></thead><tbody>` +
+          chart.map(a => `<tr>
+            <td><strong>${a.ownerName}</strong><br/><code style="font-size:11px;">${a.accountNumber}</code></td>
+            <td><span class="badge ${a.accountType.startsWith("ASSET") ? "blue" : "green"}">${a.accountType}</span></td>
+            <td><strong>${fmtMoney(a.balance, a.currency)}</strong></td>
+          </tr>`).join("") + `</tbody></table>`;
+
+      const vaultTotal = chart.filter(a => a.accountType === "ASSET_CLEARING_VAULT").reduce((s, a) => s + Number(a.balance), 0);
+      const loanBook = chart.filter(a => a.accountType === "ASSET_LOAN_RECEIVABLE").reduce((s, a) => s + Number(a.balance), 0);
+      const escrowTotal = chart.filter(a => a.accountType === "LIABILITY_ESCROW_SUSPENSE").reduce((s, a) => s + Number(a.balance), 0);
+      const walletTotal = chart.filter(a => a.accountType === "LIABILITY_CUSTOMER_WALLET").reduce((s, a) => s + Number(a.balance), 0);
+
+      document.getElementById("financialSummaryBox").innerHTML = `
+        <table><tbody>
+          <tr><td>Vault Cash Assets</td><td><strong>${fmtMoney(vaultTotal)}</strong></td></tr>
+          <tr><td>Loan Book Receivables</td><td><strong>${fmtMoney(loanBook)}</strong></td></tr>
+          <tr><td>Customer Wallet Liabilities</td><td><strong>${fmtMoney(walletTotal)}</strong></td></tr>
+          <tr><td>Pending Escrow Suspense</td><td><strong>${fmtMoney(escrowTotal)}</strong></td></tr>
+          <tr><td>Total Customers / Payouts</td><td><strong>${custs.length} customers · ${pays.length} payouts</strong></td></tr>
+        </tbody></table>`;
+
+      // KYC Queue
+      document.getElementById("opsKycTable").innerHTML = custs.length === 0
+        ? `<p style="color:var(--muted); font-size:13px;">No customers registered yet.</p>`
+        : `<table><thead><tr><th>Customer</th><th>Masked PAN</th><th>KYC</th><th>Action</th></tr></thead><tbody>` +
+          custs.map(c => {
+            const cls = c.kycStatus === "VERIFIED" ? "green" : (c.kycStatus === "REJECTED" ? "red" : "amber");
+            return `<tr>
+              <td><strong>${c.fullName}</strong><br/><span style="color:var(--muted); font-size:11px;">${c.email}</span></td>
+              <td><code>${c.panMasked}</code></td>
+              <td><span class="badge ${cls}">${c.kycStatus}</span></td>
+              <td>
+                <button class="btn-success btn-sm" onclick="opsDecideKyc('${c.id}', 'VERIFIED')">Approve</button>
+                <button class="btn-danger btn-sm" onclick="opsDecideKyc('${c.id}', 'REJECTED')">Reject</button>
+              </td>
+            </tr>`;
+          }).join("") + `</tbody></table>`;
+
+      // Loan Underwriting Queue
+      document.getElementById("opsLoansTable").innerHTML = loans.length === 0
+        ? `<p style="color:var(--muted); font-size:13px;">No loan applications yet.</p>`
+        : `<table><thead><tr><th>Principal</th><th>Status</th><th>Action</th></tr></thead><tbody>` +
+          loans.map(l => {
+            const cls = l.status === "DISBURSED" ? "blue" : (l.status === "REPAID" ? "green" : "amber");
+            const act = l.status === "APPLIED"
+              ? `<button class="btn-primary btn-sm" onclick="opsDisburseLoan('${l.id}')">Approve &amp; Disburse</button>`
+              : `<span style="color:var(--muted); font-size:12px;">${l.status}</span>`;
+            return `<tr><td><strong>${fmtMoney(l.principalAmount, l.currency)}</strong></td><td><span class="badge ${cls}">${l.status}</span></td><td>${act}</td></tr>`;
+          }).join("") + `</tbody></table>`;
+
+      // Payouts & Fraud Queue
+      document.getElementById("opsPayoutsTable").innerHTML = pays.length === 0
+        ? `<p style="color:var(--muted); font-size:13px;">No external payouts yet.</p>`
+        : `<table><thead><tr><th>Beneficiary</th><th>Amount</th><th>State</th><th>Review</th></tr></thead><tbody>` +
+          pays.map(p => {
+            const cls = p.state === "SETTLED" ? "green" : (p.state === "PENDING_REVIEW" ? "amber" : "red");
+            const act = p.state === "PENDING_REVIEW"
+              ? `<button class="btn-success btn-sm" onclick="opsDecidePayout('${p.sagaId}', true)">Approve</button>
+                 <button class="btn-danger btn-sm" onclick="opsDecidePayout('${p.sagaId}', false)">Refund</button>`
+              : `<span style="color:var(--muted); font-size:12px;">${p.failureReason || "Complete"}</span>`;
+            return `<tr><td><code>${p.beneficiaryIban}</code></td><td><strong>${fmtMoney(p.amount, p.currency)}</strong></td><td><span class="badge ${cls}">${p.state}</span></td><td>${act}</td></tr>`;
+          }).join("") + `</tbody></table>`;
+
+      if (chaosRes.status === 200) {
+        document.getElementById("kpiBreakerState").textContent = `${chaosRes.data.circuitBreakerState} (Chaos: ${chaosRes.data.chaosMode})`;
+      } else {
+        document.getElementById("kpiBreakerState").textContent = "ADMIN ONLY";
+      }
+
+      document.getElementById("opsDlqTable").innerHTML = dlq.length === 0
+        ? `<p style="color:var(--muted); font-size:13px;">Zero pending Dead-Letter events.</p>`
+        : `<table><thead><tr><th>Topic</th><th>Error</th></tr></thead><tbody>` +
+          dlq.map(d => `<tr><td><code>${d.topic}</code></td><td>${d.errorReason}</td></tr>`).join("") + `</tbody></table>`;
+
+      document.getElementById("opsAuditTable").innerHTML = logs.length === 0
+        ? `<p style="color:var(--muted); font-size:13px;">No audit events yet.</p>`
+        : `<table><thead><tr><th>Action</th><th>Actor</th><th>Details</th></tr></thead><tbody>` +
+          logs.map(l => `<tr><td><span class="badge blue">${l.action}</span></td><td>${l.actorRole}</td><td style="font-size:12px; color:var(--muted);">${l.details || "-"}</td></tr>`).join("") + `</tbody></table>`;
+    }
+
+    async function opsDecideKyc(custId, decision) {
+      await api("POST", `/api/v1/customers/${custId}/kyc/decision`, { decision, remarks: "Reviewed by Compliance" });
+      await loadAdminDashboard();
+    }
+
+    async function opsDisburseLoan(loanId) {
+      await api("POST", `/api/v1/loans/${loanId}/disburse`, null, { "Idempotency-Key": `ops-disb-${rand()}` });
+      await loadAdminDashboard();
+    }
+
+    async function opsDecidePayout(sagaId, approved) {
+      await api("POST", `/api/v1/payments/${sagaId}/review-decision?approved=${approved}`);
+      await loadAdminDashboard();
+    }
+
+    async function toggleChaos(mode, reset) {
+      await api("POST", `/api/v1/payments/chaos?mode=${mode}&resetBreaker=${reset}`);
+      await loadAdminDashboard();
+    }
+
+    async function replayDlq() {
+      const res = await api("POST", "/api/v1/payments/dlq/replay");
+      showAlert("success", `Replayed ${res.data.replayedCount || 0} DLQ event(s).`);
+      await loadAdminDashboard();
+    }
+
+    async function runReconDemo() {
+      const sample = await api("GET", "/api/v1/recon/sample");
+      const res = await api("POST", "/api/v1/recon/run", sample.data);
+      if (res.status === 200) {
+        const items = res.data.items || [];
+        document.getElementById("opsReconTable").innerHTML =
+          `<div style="margin-bottom:8px; font-size:12px;">Checked <strong>${res.data.total_checked}</strong> · Matched <strong>${res.data.matched_count}</strong> · Discrepancies <strong style="color:var(--red-fg);">${res.data.discrepancy_count}</strong></div>` +
+          `<table><thead><tr><th>Ref</th><th>Ledger</th><th>Bank</th><th>Status</th></tr></thead><tbody>` +
+          items.map(i => {
+            const cls = i.status === "MATCHED" ? "green" : (i.status === "AMOUNT_MISMATCH" ? "amber" : "red");
+            return `<tr><td><code>${i.reference_id}</code></td><td>${fmtMoney(i.ledger_amount)}</td><td>${fmtMoney(i.bank_amount)}</td><td><span class="badge ${cls}">${i.status}</span></td></tr>`;
+          }).join("") + `</tbody></table>`;
+      }
+    }
+
+    window.addEventListener("load", async () => {
+      await enterPortalForSession();
+    });
+  </script>
+</body>
+</html>

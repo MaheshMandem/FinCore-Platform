@@ -1,0 +1,33 @@
+name: FinCore CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  java-microservices-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: "maven"
+      - name: Run Spring Boot multi-module tests
+        run: mvn test
+
+  python-risk-recon-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: pip install -r risk-recon-service/requirements.txt
+      - name: Run Risk & Reconciliation pytest suite
+        working-directory: risk-recon-service
+        run: pytest

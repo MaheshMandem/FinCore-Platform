@@ -1,0 +1,33 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+
+fincore:
+  redis:
+    enabled: false
+  rate-limit:
+    requests-per-minute: 60
+  security:
+    jwt-secret: FinCoreEnterpriseSecretKeyForJwtSigning2026MustBe32BytesPlus
+    expiration-seconds: 3600
+  routes:
+    core-ledger-url: http://localhost:8080
+    payment-orchestrator-url: http://localhost:8081
+    risk-recon-url: http://localhost:8083
